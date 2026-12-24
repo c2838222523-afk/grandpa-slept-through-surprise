@@ -10,6 +10,7 @@ moment carries the joke.
 """
 import os
 import shutil
+import struct
 
 MAX_BYTES = 1024 * 1024  # competition gate: at most 1 MiB, 1024x1024
 
@@ -21,6 +22,8 @@ def main() -> None:
         data = fh.read()
     size = len(data)
     assert data[:8] == b"\x89PNG\r\n\x1a\n", "entry.png is not a PNG"
+    width, height = struct.unpack(">II", data[16:24])  # IHDR dimensions
+    assert (width, height) == (1024, 1024), f"entry.png is {width}x{height}"
     assert 10000 < size <= MAX_BYTES, f"entry.png is {size} bytes, outside the gate"
     os.makedirs("/output", exist_ok=True)
     shutil.copyfile(src, "/output/entry.png")
